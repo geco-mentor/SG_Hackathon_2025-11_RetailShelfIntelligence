@@ -1,0 +1,18 @@
+# Planogram Matcher Configuration
+
+matcher:
+  conf_min: 0.70          # Minimum detection confidence to consider
+  iou_slot_min: 0.35      # Minimum IoU for detection-to-slot matching (lowered from 0.40 for more flexibility)
+  min_slot_coverage: 0.35 # Minimum coverage of slot by detection
+
+rules:
+  high_priority_for_top_sku: true  # Prioritize top SKUs
+  default_due_hours: 24            # Default action due time in hours
+
+  # Priority levels by violation type
+  priorities:
+    missing: "High"
+    misplaced: "Medium"
+    unexpected: "Medium"
+    facings_short: "Medium"
+    price_mismatch: "Low"

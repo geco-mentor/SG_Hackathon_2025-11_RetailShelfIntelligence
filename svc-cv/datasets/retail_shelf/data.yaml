@@ -1,0 +1,23 @@
+# Retail Shelf Dataset Configuration
+# Auto-generated for synthetic training data
+
+path: /Users/abinayavelusamy/Documents/AI Hackathon/RetailShelf/svc-cv/datasets/retail_shelf
+train: train/images
+val: valid/images
+test: test/images
+
+# Number of classes
+nc: 10
+
+# Class names (must match class_id order in generate_training_data.py)
+names:
+  0: Alpha_Chips      # SKU_SN_001
+  1: Beta_Chips       # SKU_SN_002
+  2: Fresh_Milk       # SKU_DA_001
+  3: Orange_Juice     # SKU_BV_001
+  4: Chocolate_Bar    # SKU_SN_004
+  5: Energy_Drink     # SKU_BV_002
+  6: Water_Bottle     # SKU_BV_003
+  7: Cookies          # SKU_SN_005
+  8: Cereal           # SKU_SN_006
+  9: Yogurt           # SKU_DA_002

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ReSI Logo Generator</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+        #canvas {
+            border: 2px solid #333;
+            background: transparent;
+        }
+        button {
+            margin: 20px 10px;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #e11d48;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #be123c;
+        }
+        .info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="info">
+        <h1>ReSI Logo Generator</h1>
+        <p>Click "Download Logo" to save the logo as PNG</p>
+    </div>
+    <canvas id="canvas" width="512" height="512"></canvas>
+    <div>
+        <button onclick="downloadLogo()">Download Logo</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Clear canvas with transparent background
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw 3D cube icon (similar to package/box icon)
+        function drawCube() {
+            const centerX = 256;
+            const centerY = 256;
+            const size = 180;
+
+            ctx.strokeStyle = 'white';
+            ctx.fillStyle = 'white';
+            ctx.lineWidth = 16;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+
+            // Top face (parallelogram)
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - size * 0.8); // top
+            ctx.lineTo(centerX + size * 0.7, centerY - size * 0.4); // top right
+            ctx.lineTo(centerX + size * 0.7, centerY + size * 0.2); // bottom right
+            ctx.lineTo(centerX, centerY - size * 0.2); // bottom left
+            ctx.closePath();
+            ctx.stroke();
+
+            // Left face
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - size * 0.8); // top
+            ctx.lineTo(centerX - size * 0.7, centerY - size * 0.4); // top left
+            ctx.lineTo(centerX - size * 0.7, centerY + size * 0.2); // bottom left
+            ctx.lineTo(centerX, centerY - size * 0.2); // bottom
+            ctx.closePath();
+            ctx.stroke();
+
+            // Right face
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - size * 0.2); // top
+            ctx.lineTo(centerX + size * 0.7, centerY + size * 0.2); // top right
+            ctx.lineTo(centerX + size * 0.7, centerY + size * 0.8); // bottom right
+            ctx.lineTo(centerX, centerY + size * 0.4); // bottom
+            ctx.closePath();
+            ctx.stroke();
+
+            // Left bottom face
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - size * 0.2); // top
+            ctx.lineTo(centerX - size * 0.7, centerY + size * 0.2); // top left
+            ctx.lineTo(centerX - size * 0.7, centerY + size * 0.8); // bottom left
+            ctx.lineTo(centerX, centerY + size * 0.4); // bottom
+            ctx.closePath();
+            ctx.stroke();
+
+            // Vertical edge
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - size * 0.8);
+            ctx.lineTo(centerX, centerY - size * 0.2);
+            ctx.stroke();
+
+            // Bottom vertical edge
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - size * 0.2);
+            ctx.lineTo(centerX, centerY + size * 0.4);
+            ctx.stroke();
+        }
+
+        drawCube();
+
+        function downloadLogo() {
+            const link = document.createElement('a');
+            link.download = 'resi-logo.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>

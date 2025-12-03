@@ -1,0 +1,68 @@
+# CV Service Configuration
+
+cv:
+  # Detection strategy: 'vlm' for full-shelf analysis (simple, reliable)
+  detection_method: vlm
+
+  # Vision-Language Model (VLM) configuration
+  # VLM analyzes the entire shelf and identifies all products
+  vlm:
+    provider: openai  # openai, anthropic, or local
+    model: gpt-5.1-2025-11-13  # GPT-5.1 Instant (latest, best vision + reasoning)
+    api_key: ${OPENAI_API_KEY}  # Set via environment variable
+    max_tokens: 8192  # Increased for detailed multi-product responses
+    temperature: 0.0  # Deterministic for consistency
+
+    # Performance: gpt-4o takes ~5s per call, gpt-4o-mini ~2s per call
+    # With 180s timeout: gpt-4o can handle ~30 products, gpt-4o-mini ~80 products
+    max_identifications_per_image: 30  # Limit to avoid timeout
+
+    # Two-stage bbox refinement (optional, increases accuracy but slower)
+    enable_bbox_refinement: false  # Disable refinement to avoid VLM refusal errors
+    refinement_max_products: 15  # Limit refinement to top N products (avoid timeout)
+
+  # YOLO configuration (used as fallback if VLM fails)
+  # YOLO finds ALL products (100% recall), then VLM identifies them
+  yolo:
+    model_uri: runs/detect/retail_shelf_train/weights/best.pt
+    imgsz: 640
+    conf_min: 0.40  # Lower threshold to catch all products
+    iou_nms: 0.50  # Moderate NMS - suppress overlapping boxes
+    device: cpu
+
+  # Edge filtering - DISABLED for simpler detection
+  # Accept all products regardless of position
+  edge_filter:
+    enabled: false  # Disabled - accept all products
+    threshold: 0.02  # 2% from edge = clipped (0.0-1.0 normalized coords)
+
+# Quality thresholds
+quality:
+  min_brightness: 0.25  # 0-1 scale
+  max_blur: 2.0         # Laplacian variance threshold
+  min_coverage: 0.01    # Minimum % of image with detections
+  max_brightness: 0.90  # Too bright
+
+# OCR configuration (fallback mechanism)
+ocr:
+  enabled: true  # Used as fallback if VLM fails
+  enable_price_detection: false  # Disable price OCR for faster VLM responses (prices not critical)
+  languages: ['en']
+  gpu: false
+  confidence_min: 0.5
+
+# Product catalog (fetch from svc-api after consolidation)
+product_catalog:
+  meta_service_url: http://localhost:8000
+  cache_ttl_seconds: 300  # Cache product catalog for 5 minutes
+
+# Performance
+performance:
+  max_latency_ms: 1200  # CPU
+  max_latency_gpu_ms: 500  # GPU
+  log_metrics: true
+
+# Logging
+logging:
+  level: DEBUG
+  format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'

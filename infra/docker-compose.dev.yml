@@ -1,0 +1,16 @@
+version: '3.8'
+
+# Development override for docker-compose
+# Usage: docker-compose -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up
+
+services:
+  svc-api:
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      DEBUG: "true"
+      LOG_LEVEL: debug
+
+  svc-cv:
+    command: uvicorn main:app --host 0.0.0.0 --port 8002 --reload
+    environment:
+      DEBUG: "true"

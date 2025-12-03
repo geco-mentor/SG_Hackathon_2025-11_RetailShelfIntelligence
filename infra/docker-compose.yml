@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  # API Service
+  svc-api:
+    build:
+      context: ../svc-api
+      dockerfile: Dockerfile
+    container_name: retail-shelf-api
+    environment:
+      CV_SERVICE_URL: http://svc-cv:8002
+      SQLITE_PATH: /data/retail_shelf.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../svc-api:/app
+      - ../data:/data
+    networks:
+      - retail-network
+    restart: unless-stopped
+
+  # Computer Vision Service
+  svc-cv:
+    build:
+      context: ../svc-cv
+      dockerfile: Dockerfile
+    container_name: retail-shelf-cv
+    environment:
+      MODEL_PATH: /app/models
+      API_SERVICE_URL: http://svc-api:8000
+      SQLITE_PATH: /data/retail_shelf.db
+      OPENAI_API_KEY: ${OPENAI_API_KEY}  # Set in .env file (never commit .env to git!)
+    ports:
+      - "8002:8002"
+    volumes:
+      - ../svc-cv:/app
+      - cv_models:/app/models
+      - ../data:/data
+    networks:
+      - retail-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          memory: 2G
+
+  # Mobile App (Development)
+  # Staff Web Dashboard
+  app-staff-web:
+    build:
+      context: ../app-staff-web
+      dockerfile: Dockerfile
+    container_name: retail-shelf-web
+    environment:
+      VITE_API_URL: http://svc-api:8000
+    ports:
+      - "3000:80"
+    networks:
+      - retail-network
+    restart: unless-stopped
+    depends_on:
+      - svc-api
+
+  app-mobile:
+    build:
+      context: ../app-mobile
+      dockerfile: Dockerfile
+    container_name: retail-shelf-mobile
+    environment:
+      EXPO_DEVTOOLS_LISTEN_ADDRESS: 0.0.0.0
+      API_URL: http://svc-api:8000
+    ports:
+      - "19000:19000"
+      - "19001:19001"
+      - "19002:19002"
+    volumes:
+  # Staff Web Dashboard
+  app-staff-web:
+    build:
+      context: ../app-staff-web
+      dockerfile: Dockerfile
+    container_name: retail-shelf-web
+    environment:
+      VITE_API_URL: http://svc-api:8000
+    ports:
+      - "3000:80"
+    networks:
+      - retail-network
+    restart: unless-stopped
+    depends_on:
+      - svc-api
+
+      - ../app-mobile:/app
+      - /app/node_modules
+    networks:
+      - retail-network
+    stdin_open: true
+    tty: true
+
+volumes:
+  cv_models:
+    driver: local
+
+networks:
+  retail-network:
+    driver: bridge
